@@ -1,7 +1,5 @@
 
-import java.util.HashSet;
-import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.TreeSet;
 
 public class problem212 {
   public static record Point3D(long x, long y, long z) {}
@@ -30,50 +28,62 @@ public class problem212 {
     public boolean isEmpty() {
       return this.getArea() == 0;
     }
-
-    // Returns null if no subdivision needed to be done.
-    public ArrayList<Cuboid> subdivideAt(long xp, long yp, long zp) {
-      ArrayList<Cuboid> cuboids = new ArrayList<>();
-      cuboids.add(Cuboid.fromEndpoints(x0, y0, z0, xp, y0 + dy, z0 + dz));
-      cuboids.add(Cuboid.fromEndpoints(x0, y0, z0, x0 + dx, yp, z0 + dz));
-      cuboids.add(Cuboid.fromEndpoints(x0, y0, z0, x0 + dx, y0 + dy, zp));
-      cuboids.add(Cuboid.fromEndpoints(xp, y0, z0, x0 + dx, y0 + dy, z0 + dz));
-      cuboids.add(Cuboid.fromEndpoints(x0, yp, z0, x0 + dx, y0 + dy, z0 + dz));
-      cuboids.add(Cuboid.fromEndpoints(x0, y0, zp, x0 + dx, y0 + dy, z0 + dz));
-      cuboids.removeIf(cuboid -> cuboid.isEmpty());
-      if (cuboids.size() == 1) {
-        return null;
-      }
-      return cuboids;
-    }
-
-    public boolean isInsideOf(Cuboid that) {
-      return (this.x0 >= that.x0) && (this.y0 >= that.y0) && (this.z0 >= that.z0) && (this.x0 + this.dx <= that.x0 + that.dx) && (this.y0 + this.dy <= that.y0 + that.dy) && (this.z0 + this.dz <= that.z0 + that.dz);
-    }
   }
 
-  public static class UnionOfCuboids {
-    private HashSet<Cuboid> cuboids;
+  public static long trueMod(long a, long b) {
+    return (a % b + b) % b;
+  }
 
-    // Invariant: The cuboids provided here MUST be disjoint.
-    public UnionOfCuboids(HashSet<Cuboid> cuboids) {
-      this.cuboids = cuboids;
+  public static long[] laggedFibonacciGenerator() {
+    long[] s = new long[300_000];
+    for (int i = 0; i < 55; i++) {
+      int k = i + 1;
+      s[i] = trueMod(100_003 - 200_003 * k + 300_007 * k * k * k, 1_000_000);
+    }
+    for (int i = 56; i < 300_000; i++) {
+      s[i] = trueMod(s[i - 24] + s[i - 55], 1_000_000);
+    }
+    return s;
+  }
+
+  public static Cuboid[] getAllCuboids() {
+    long[] s = laggedFibonacciGenerator();
+
+    Cuboid[] cuboids = new Cuboid[50_000];
+    for (int n = 1; n <= 50_000; n++) {
+      cuboids[n - 1] = new Cuboid(
+        trueMod(s[6 * n - 6], 10_000),
+        trueMod(s[6 * n - 5], 10_000),
+        trueMod(s[6 * n - 4], 10_000),
+        1 + trueMod(s[6 * n - 3], 399),
+        1 + trueMod(s[6 * n - 2], 399),
+        1 + trueMod(s[6 * n - 1], 399)
+      );
+    }
+    return cuboids;
+  }
+
+  public static void runUnionAlgorithm() {
+    Cuboid[] cuboids = getAllCuboids();
+    TreeSet<Long> allXPoints = new TreeSet<>();
+    TreeSet<Long> allYPoints = new TreeSet<>();
+    TreeSet<Long> allZPoints = new TreeSet<>();
+
+    for (Cuboid cuboid : cuboids) {
+      allXPoints.add(cuboid.x0);
+      allXPoints.add(cuboid.x0 + cuboid.dx);
+      allYPoints.add(cuboid.y0);
+      allYPoints.add(cuboid.y0 + cuboid.dy);
+      allZPoints.add(cuboid.z0);
+      allZPoints.add(cuboid.z0 + cuboid.dz);
     }
 
-    public UnionOfCuboids(Cuboid... cuboids) {
-      this(new HashSet<>(Arrays.asList(cuboids)));
-    }
-
-    public long getArea() {
-      long area = 0;
-      for (Cuboid cuboid : cuboids) {
-        area += cuboid.getArea();
-      }
-      return area;
-    }
+    System.out.println(allXPoints.size());
+    System.out.println(allYPoints.size());
+    System.out.println(allZPoints.size());
   }
 
   public static void main(String[] args) {
-    
+    runUnionAlgorithm();
   }
 }
