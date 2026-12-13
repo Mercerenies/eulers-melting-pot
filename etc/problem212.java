@@ -1,5 +1,11 @@
 
-import java.util.TreeSet;
+// Attempt at inclusion-exclusion. I think this should work and
+// there's probably just a subtle bug in my implementation.
+//
+// Runs in 40sec but is incorrect.
+
+import java.util.ArrayList;
+import java.util.Arrays;
 
 public class problem212 {
   public static record Point3D(long x, long y, long z) {}
@@ -15,7 +21,7 @@ public class problem212 {
     public static final Cuboid EMPTY = new Cuboid(0L, 0L, 0L, 0L, 0L, 0L);
 
     public static Cuboid fromEndpoints(long x0, long y0, long z0, long x1, long y1, long z1) {
-      if ((x1 >= x0) || (y1 >= y0) || (z1 >= z0)) {
+      if ((x1 <= x0) || (y1 <= y0) || (z1 <= z0)) {
         return EMPTY;
       }
       return new Cuboid(x0, y0, z0, x1 - x0, y1 - y0, z1 - z0);
@@ -28,6 +34,76 @@ public class problem212 {
     public boolean isEmpty() {
       return this.getArea() == 0;
     }
+
+    public Cuboid intersection(Cuboid that) {
+      long x0 = Math.max(this.x0, that.x0);
+      long y0 = Math.max(this.y0, that.y0);
+      long z0 = Math.max(this.z0, that.z0);
+      long x1 = Math.min(this.x0 + this.dx, that.x0 + that.dx);
+      long y1 = Math.min(this.y0 + this.dy, that.y0 + that.dy);
+      long z1 = Math.min(this.z0 + this.dz, that.z0 + that.dz);
+      return Cuboid.fromEndpoints(x0, y0, z0, x1, y1, z1);
+    }
+  }
+
+  // Inclusion-exclusion style union. Union the cubes and remember the
+  // area we need to exclude from our "double count".
+  public static class UnionOfCuboids {
+    private ArrayList<Cuboid> cuboids;
+    private UnionOfCuboids negativeArea;
+
+    public UnionOfCuboids() {
+      cuboids = new ArrayList<>();
+      negativeArea = null;
+    }
+
+    private void appendNegative(Cuboid cuboid) {
+      if (cuboid.isEmpty()) {
+        return;
+      }
+      if (negativeArea == null) {
+        negativeArea = new UnionOfCuboids();
+      }
+      negativeArea.append(cuboid);
+    }
+
+    public void append(Cuboid newCuboid) {
+      if (newCuboid.isEmpty()) {
+        return;
+      }
+
+      // First, figure out if this is the SAME cuboid
+      for (Cuboid existingCuboid : cuboids) {
+        if (existingCuboid.equals(newCuboid)) {
+          // Nothing to do.
+          return;
+        }
+      }
+
+      for (Cuboid existingCuboid : cuboids) {
+        Cuboid intersection = existingCuboid.intersection(newCuboid);
+        appendNegative(intersection);
+      }
+      cuboids.add(newCuboid);
+    }
+
+    public long getArea() {
+      long area = 0L;
+      for (Cuboid cuboid : cuboids) {
+        area += cuboid.getArea();
+      }
+      if (negativeArea != null) {
+        area -= negativeArea.getArea();
+      }
+      return area;
+    }
+
+    public void debugPrintMetadata() {
+      System.out.println("** " + cuboids.size());
+      if (negativeArea != null) {
+        negativeArea.debugPrintMetadata();
+      }
+    }
   }
 
   public static long trueMod(long a, long b) {
@@ -37,11 +113,11 @@ public class problem212 {
   public static long[] laggedFibonacciGenerator() {
     long[] s = new long[300_000];
     for (int i = 0; i < 55; i++) {
-      int k = i + 1;
-      s[i] = trueMod(100_003 - 200_003 * k + 300_007 * k * k * k, 1_000_000);
+      long k = i + 1;
+      s[i] = trueMod(100_003L - 200_003L * k + 300_007L * k * k * k, 1_000_000L);
     }
-    for (int i = 56; i < 300_000; i++) {
-      s[i] = trueMod(s[i - 24] + s[i - 55], 1_000_000);
+    for (int i = 55; i < 300_000; i++) {
+      s[i] = trueMod(s[i - 24] + s[i - 55], 1_000_000L);
     }
     return s;
   }
@@ -65,22 +141,16 @@ public class problem212 {
 
   public static void runUnionAlgorithm() {
     Cuboid[] cuboids = getAllCuboids();
-    TreeSet<Long> allXPoints = new TreeSet<>();
-    TreeSet<Long> allYPoints = new TreeSet<>();
-    TreeSet<Long> allZPoints = new TreeSet<>();
-
+    UnionOfCuboids union = new UnionOfCuboids();
+    int i = 0;
     for (Cuboid cuboid : cuboids) {
-      allXPoints.add(cuboid.x0);
-      allXPoints.add(cuboid.x0 + cuboid.dx);
-      allYPoints.add(cuboid.y0);
-      allYPoints.add(cuboid.y0 + cuboid.dy);
-      allZPoints.add(cuboid.z0);
-      allZPoints.add(cuboid.z0 + cuboid.dz);
+      union.append(cuboid);
+      i += 1;
     }
 
-    System.out.println(allXPoints.size());
-    System.out.println(allYPoints.size());
-    System.out.println(allZPoints.size());
+    union.debugPrintMetadata();
+
+    System.out.println(union.getArea());
   }
 
   public static void main(String[] args) {
