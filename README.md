@@ -85,6 +85,7 @@ alphabetized list of the languages that have been used in these challenges so fa
 * Factorio
 * Falcon
 * FALSE
+* Fantom
 * Fennel
 * FiM++
 * Fish
@@ -1481,6 +1482,12 @@ alphabetized list of the languages that have been used in these challenges so fa
 * File: [problem210.brg](problem210.brg)
 * Language: [Borgo](https://github.com/borgo-lang/borgo/tree/main)
 * Compiler / Interpreter: [borgo-lang.github.io](https://borgo-lang.github.io/#intro)
+* Notes: (None)
+
+### Euler 211
+* File: [problem211.fan](problem211.fan)
+* Language: [Fantom](https://fantom.org/)
+* Compiler / Interpreter: [fantom-1.0.84.zip](https://github.com/fantom-lang/fantom/releases/download/v1.0.84/fantom-1.0.84.zip)
 * Notes: (None)
 
 ## Valid Languages

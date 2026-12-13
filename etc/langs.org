@@ -104,7 +104,7 @@
       http://kib2.free.fr/Falcon/sg/Falcon's%20Survival%20Guide.html
     + Run from build directory as
       - ~LD_LIBRARY_PATH=./lib time ./bin/falcon ../../../<filename>.fal~
-*** Fantom (https://www.fantom.org/)
+*** Fantom (https://www.fantom.org/)                                   :used:
 *** Flix (https://github.com/flix/flix)
 *** Forth                                                              :used:
 *** Fortran                                                            :used:

@@ -1,5 +1,7 @@
 
 # Got it down to 1m 52s using the multiplicative properties of sigma2
+#
+# Holy cow Fantom does it in 11 seconds. That's brilliant!
 
 import math
 
